@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PicTee AI Telesales — পুরনো customer, নতুন বিক্রি</title>
+<link rel="icon" href="icon.svg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}
+body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:#f3f6f3;color:#14261b}
+header{background:linear-gradient(135deg,#063d28,#0b6b45);color:#fff;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;color:#cdeeda;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h2{margin:0 0 10px;font-size:18px}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px}
+input,textarea,select{width:100%;padding:12px;border:1.5px solid #cfe0d4;border-radius:10px;font:inherit;font-size:15px;background:#fbfdfb}
+textarea{min-height:80px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.btn{background:#0b6b45;color:#fff;border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer;font-size:15px}
+.btn2{background:#e7f2ea;color:#0b6b45}
+.btnGold{background:#c9971c;color:#fff}
+.btnDanger{background:#fdecec;color:#b3261e}
+.small{font-size:13px;color:#4c5f52;line-height:1.55}
+.hidden{display:none!important}
+.cust{border:1.5px solid #dcebe0;border-radius:12px;padding:12px;margin:10px 0}
+.cust b{font-size:16px}
+.badge{display:inline-block;background:#e7f2ea;color:#0b6b45;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px}
+.chat{max-height:420px;overflow:auto;padding:6px 2px}
+.msg{max-width:85%;padding:10px 13px;border-radius:16px;margin:8px 0;line-height:1.55;font-size:15px;white-space:pre-wrap}
+.msg.ai{background:#e7f2ea;border-bottom-left-radius:4px}
+.msg.me{background:#0b6b45;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg .who{font-size:11px;font-weight:700;opacity:.75;display:block;margin-bottom:2px}
+#status{margin-top:10px;padding:10px 12px;border-radius:10px;display:none;font-size:14px}
+#status.ok{display:block;background:#e7f6ec;color:#0b6b45}
+#status.err{display:block;background:#fdecec;color:#b3261e}
+footer{text-align:center;color:#6b7d70;font-size:13px;padding:18px}
+.keyrow{display:flex;gap:8px}.keyrow input{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>📞 PicTee AI Telesales</h1>
+  <p>পুরনো customer-কে AI ফোন/WhatsApp করে — feedback নেয়, প্রশ্নের উত্তর দেয়, order নেয়</p>
+</header>
+<main>
+
+  <section class="card">
+    <h2>🔑 Gemini API Key</h2>
+    <div id="keyBlock">
+      <p class="small">AI কথা বলার জন্য আপনার Gemini key লাগবে — <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">free key নিন</a>। Key থাকে শুধু এই ফোনেই।</p>
+      <div class="keyrow"><input type="password" id="geminiKey" placeholder="Gemini key বসান" autocomplete="off"><button class="btn" id="saveKey" style="flex:0 0 auto">💾 Save</button></div>
+    </div>
+    <div id="keyDone" class="hidden">
+      <div class="row" style="align-items:center">
+        <p class="small" style="font-weight:700;color:#0b6b45;margin:0">✅ Key save আছে — hide করা</p>
+        <button class="btn btn2" id="editKey" style="flex:0 0 auto;min-width:0">✏️ বদলান</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>১) দোকানের তথ্য</h2>
+    <label>দোকানের নাম</label>
+    <input id="shopName" value="PicTee">
+    <label>যা বিক্রি করবেন (পণ্য, দাম, অফার)</label>
+    <textarea id="offer">Blank T-shirt, 100% cotton 190-200 GSM, পাইকারি ৳110/পিস, minimum 12 পিস। রং: কালো, মেরুন, বোতল সবুজ, সাদা। Size M-3XL। সারা দেশে courier delivery।</textarea>
+    <label>AI বিক্রেতার নাম</label>
+    <input id="agentName" value="সুমাইয়া">
+    <button class="btn btn2" id="saveShop" style="margin-top:12px;width:100%">💾 তথ্য save করুন</button>
+  </section>
+
+  <section class="card">
+    <h2>২) পুরনো customer যোগ করুন</h2>
+    <div class="row">
+      <div><label>নাম</label><input id="cName" placeholder="যেমন: ওমর ভাই"></div>
+      <div><label>মোবাইল / WhatsApp</label><input id="cPhone" placeholder="01XXXXXXXXX" inputmode="tel"></div>
+    </div>
+    <div class="row">
+      <div><label>আগে যা কিনেছিলেন</label><input id="cLast" placeholder="যেমন: 50 পিস blank tee"></div>
+      <div><label>কবে কিনেছিলেন</label><input id="cWhen" placeholder="যেমন: গত বছর / ৩ মাস আগে"></div>
+    </div>
+    <label>ঠিকানা (আগের)</label>
+    <input id="cAddr" placeholder="আগের delivery ঠিকানা">
+    <button class="btn" id="addCust" style="margin-top:14px;width:100%">➕ Customer যোগ করুন</button>
+    <div id="custList"></div>
+  </section>
+
+  <section class="card hidden" id="callCard">
+    <h2>৩) AI কথা বলছে — <span id="callWho"></span></h2>
+    <p class="small">এটা live demo: AI সুমাইয়া customer-কে যা বলবে তা এখানে দেখাবে। আপনি customer সেজে উত্তর দিন — AI প্রশ্ন সামলে order পর্যন্ত নিয়ে যাবে। আসল customer-এর কাছে পাঠাতে নিচের WhatsApp button ব্যবহার করুন।</p>
+    <div class="chat" id="chat"></div>
+    <div class="row">
+      <input id="reply" placeholder="Customer-এর উত্তর লিখুন…" style="flex:3">
+      <button class="btn" id="sendReply" style="flex:1">পাঠান</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btnGold" id="waBtn">💬 WhatsApp-এ পাঠান</button>
+      <button class="btn btn2" id="copyScript">📋 পুরো কথা copy</button>
+    </div>
+    <div id="orderBox" class="hidden" style="margin-top:12px;background:#fff8e6;border:1.5px solid #ecd28a;border-radius:12px;padding:12px"></div>
+  </section>
+
+  <div id="status"></div>
+</main>
+<footer>PicTee AI Telesales — পুরনো customer-এর মধ্যেই লুকিয়ে আছে পরের বড় বিক্রি</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+function setStatus(t, cls){ const s=$("status"); s.textContent=t; s.className=cls||""; if(t) s.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+
+/* key */
+function renderKey(){
+  const has = !!localStorage.getItem("telesales-gemini-key");
+  $("keyBlock").classList.toggle("hidden", has);
+  $("keyDone").classList.toggle("hidden", !has);
+}
+$("saveKey").onclick = () => {
+  const v = $("geminiKey").value.trim().replace(/\s+/g,"");
+  if(!v){ setStatus("আগে key বসান।","err"); return; }
+  localStorage.setItem("telesales-gemini-key", v); renderKey();
+  setStatus("✅ Key save হয়েছে — hide করা হলো।","ok");
+};
+$("editKey").onclick = () => { $("keyBlock").classList.remove("hidden"); $("keyDone").classList.add("hidden"); $("geminiKey").value = localStorage.getItem("telesales-gemini-key")||""; };
+
+/* shop */
+function loadShop(){
+  try{ const s = JSON.parse(localStorage.getItem("telesales-shop")||"{}");
+    if(s.name) $("shopName").value=s.name;
+    if(s.offer) $("offer").value=s.offer;
+    if(s.agent) $("agentName").value=s.agent;
+  }catch(e){}
+}
+$("saveShop").onclick = () => {
+  localStorage.setItem("telesales-shop", JSON.stringify({name:$("shopName").value, offer:$("offer").value, agent:$("agentName").value}));
+  setStatus("✅ দোকানের তথ্য save হয়েছে।","ok");
+};
+
+/* customers */
+let customers = [];
+try{ customers = JSON.parse(localStorage.getItem("telesales-customers")||"[]"); }catch(e){}
+function saveCustomers(){ localStorage.setItem("telesales-customers", JSON.stringify(customers)); }
+function renderCustomers(){
+  const box = $("custList"); box.innerHTML = "";
+  if(!customers.length){ box.innerHTML = '<p class="small">এখনো customer নেই। উপরে যোগ করুন।</p>'; return; }
+  customers.forEach((c,i) => {
+    const d = document.createElement("div"); d.className="cust";
+    d.innerHTML = `<b></b><span class="badge"></span><div class="small"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" data-call="${i}">📞 AI কথা শুরু করুন</button>
+        <button class="btn btnDanger" data-del="${i}" style="flex:0 0 auto;min-width:0">মুছুন</button>
+      </div>`;
+    d.querySelector("b").textContent = c.name;
+    d.querySelector(".badge").textContent = c.phone || "নম্বর নেই";
+    d.querySelector(".small").textContent = `আগে কিনেছিলেন: ${c.last||"—"} (${c.when||"—"}) • ঠিকানা: ${c.addr||"—"}`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll("[data-call]").forEach(b => b.onclick = () => startCall(+b.dataset.call));
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { customers.splice(+b.dataset.del,1); saveCustomers(); renderCustomers(); });
+}
+$("addCust").onclick = () => {
+  const c = {name:$("cName").value.trim(), phone:$("cPhone").value.trim(), last:$("cLast").value.trim(), when:$("cWhen").value.trim(), addr:$("cAddr").value.trim()};
+  if(!c.name){ setStatus("Customer-এর নাম দিন।","err"); return; }
+  customers.unshift(c); saveCustomers(); renderCustomers();
+  ["cName","cPhone","cLast","cWhen","cAddr"].forEach(id => $(id).value="");
+  setStatus("✅ Customer যোগ হয়েছে। এখন 📞 AI কথা শুরু করুন চাপ দিন।","ok");
+};
+
+/* AI conversation */
+let current = null, history = [];
+function systemPrompt(c){
+  return `তুমি ${$("agentName").value}, ${$("shopName").value}-এর AI telesales প্রতিনিধি। তুমি পুরনো customer ${c.name}-কে ফোন করেছ।
+আগে তিনি কিনেছিলেন: ${c.last||"আমাদের পণ্য"} (${c.when||"আগে"})। আগের ঠিকানা: ${c.addr||"জানা নেই"}।
+এখন বিক্রির অফার: ${$("offer").value}
+নিয়ম:
+- পুরো কথা বাংলায়, ভদ্র ও স্বাভাবিক, ছোট ছোট বাক্যে — যেন আসল ফোনকল।
+- প্রথমে সালাম দিয়ে পরিচয় দাও, আগের কেনাকাটা কেমন লেগেছিল feedback নাও।
+- তারপর নতুন অফার জানাও। Customer-এর প্রতিটা প্রশ্ন/আপত্তির উত্তর দাও — দাম, মান, delivery, payment সব।
+- কখনো মিথ্যা দাবি করবে না, অফারে যা নেই তা বানাবে না।
+- Customer রাজি হলে order নিশ্চিত করো: পণ্য, পরিমাণ, মোট টাকা, আগের ঠিকানায় পাঠাবে কিনা জিজ্ঞেস করো।
+- Order নিশ্চিত হলে শেষ লাইনে ঠিক এভাবে লেখো: ORDER_CONFIRMED: পণ্য | পরিমাণ | মোট টাকা | ঠিকানা
+- একবারে একটা কথাই বলো, লম্বা বক্তৃতা নয়।`;
+}
+async function askAI(){
+  const key = localStorage.getItem("telesales-gemini-key");
+  if(!key) throw new Error("আগে Gemini key বসিয়ে Save করুন।");
+  const contents = history.map(m => ({role: m.role, parts:[{text:m.text}]}));
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-goog-api-key":key},
+    body: JSON.stringify({system_instruction:{parts:[{text:systemPrompt(current)}]}, contents,
+      generationConfig:{temperature:0.7, maxOutputTokens:400}})
+  });
+  if(!r.ok) throw new Error("AI উত্তর দিল না ("+r.status+") — key ঠিক আছে কিনা দেখুন।");
+  const j = await r.json();
+  const t = j.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
+  if(!t) throw new Error("AI খালি উত্তর দিল, আবার চেষ্টা করুন।");
+  return t;
+}
+function addMsg(who, text, cls){
+  const d = document.createElement("div"); d.className = "msg "+cls;
+  d.innerHTML = `<span class="who"></span><span class="body"></span>`;
+  d.querySelector(".who").textContent = who;
+  d.querySelector(".body").textContent = text;
+  $("chat").appendChild(d); $("chat").scrollTop = $("chat").scrollHeight;
+  return d;
+}
+async function aiTurn(){
+  const typing = addMsg($("agentName").value+" (AI)", "লিখছে…", "ai");
+  try{
+    const t = await askAI();
+    typing.remove();
+    history.push({role:"model", text:t});
+    addMsg($("agentName").value+" (AI)", t.replace(/ORDER_CONFIRMED:.*/,"").trim(), "ai");
+    const m = t.match(/ORDER_CONFIRMED:\s*(.+)/);
+    if(m){
+      $("orderBox").classList.remove("hidden");
+      $("orderBox").innerHTML = "<b>🎉 Order নিশ্চিত!</b><div class='small' style='margin-top:6px'></div>";
+      $("orderBox").querySelector(".small").textContent = m[1];
+      setStatus("🎉 Order নিশ্চিত হয়েছে!","ok");
+    }
+  }catch(e){ typing.remove(); setStatus("❌ "+e.message,"err"); }
+}
+function startCall(i){
+  current = customers[i]; history = [{role:"user", text:"(ফোন ধরলেন) হ্যালো?"}];
+  $("callCard").classList.remove("hidden");
+  $("callWho").textContent = current.name;
+  $("chat").innerHTML = ""; $("orderBox").classList.add("hidden");
+  addMsg(current.name, "হ্যালো?", "me");
+  $("callCard").scrollIntoView({behavior:"smooth"});
+  aiTurn();
+}
+$("sendReply").onclick = () => {
+  const v = $("reply").value.trim(); if(!v || !current) return;
+  $("reply").value = "";
+  history.push({role:"user", text:v});
+  addMsg(current.name, v, "me");
+  aiTurn();
+};
+$("reply").addEventListener("keydown", e => { if(e.key==="Enter") $("sendReply").click(); });
+$("waBtn").onclick = () => {
+  if(!current) return;
+  const lastAI = [...history].reverse().find(m => m.role==="model");
+  const text = lastAI ? lastAI.text.replace(/ORDER_CONFIRMED:.*/,"").trim() : "";
+  const phone = (current.phone||"").replace(/\D/g,"").replace(/^0/,"880");
+  if(!phone){ setStatus("Customer-এর মোবাইল নম্বর নেই।","err"); return; }
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(text), "_blank");
+};
+$("copyScript").onclick = async () => {
+  const txt = history.map(m => (m.role==="model" ? $("agentName").value+" (AI): " : (current?.name||"Customer")+": ") + m.text).join("\n\n");
+  try{ await navigator.clipboard.writeText(txt); setStatus("✅ পুরো কথা copy হয়েছে।","ok"); }
+  catch(e){ setStatus("Copy হয়নি।","err"); }
+};
+
+renderKey(); loadShop(); renderCustomers();
+</script>
+</body>
+</html>
